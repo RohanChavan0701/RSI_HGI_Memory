@@ -17,7 +17,9 @@
 Future-facing working notes: where the build stands, the work left for the full
 implementation, and housekeeping. The decisions taken along the way — each with
 why it may be right and why it may not — live in `decision-log.md`, so this file
-stays a to-do surface rather than a record of what is already settled.
+stays a to-do surface rather than a record of what is already settled. Notes
+below that say "the README section" for a run's write-up predate the move of
+those write-ups into `results.md`.
 
 State of the build as of 2026-09-13, after the world run, the stream run, the
 review pass, the instruments pass (the true-miss floor, the precision slot, the
@@ -35,14 +37,13 @@ implementation.
   as executed operators — ships, with the other backward-pass legs that
   were nominators without a consumer: deferral latches, propagation over
   wiring latches, the structural-zero audit and the edit rungs, genesis
-  anchoring, and vocabulary growth (README, *The backward pass*). Slice 5 (the demo) has run on
-  the repository store and is recorded in the README's acceptance table.
-- The suite is composed from families under a fault profile (README, *The
-  world*): `genesis` (6), `conventions` (10), `mbpp` (257), `tables` (100),
+  anchoring, and vocabulary growth (`implementation.md`, *The backward pass*). Slice 5 (the demo) has run on
+  the repository store and is recorded in the acceptance table of `results.md`.
+- The suite is composed from families under a fault profile (`task-suite.md`): `genesis` (6), `conventions` (10), `mbpp` (257), `tables` (100),
   `api` (100), `transfer` (6, the `conventions` conventions re-dressed in
   different clothes; `experiments/transfer.toml`). `experiments/world.toml` samples twelve of each and faults
   the first two HTTP calls. Its `120b-attached` arm ran to completion
-  (README, *The world on gpt-oss-120b*): 0.81 0.73 0.75 0.90 0.83 0.83,
+  (`results.md`, *The world on gpt-oss-120b*): 0.81 0.73 0.75 0.90 0.83 0.83,
   six decisions admitted over three consolidations — one by adopting the
   pass's own proposal — three retired moot, four fires discharged, 31 of 60
   observations still open. The detached arm was stopped in its first pass;
@@ -87,7 +88,7 @@ implementation.
   and `hgi/evolution.py` derives the log. `tests/test_stream.py` proves
   every clothing fails naively and passes when known within budget, the
   deal, the symptom rules and the stub smoke (351 tests green).
-  `experiments/stream.toml` has run (item 25; README, *The stream on
+  `experiments/stream.toml` has run (item 25; `results.md`, *The stream on
   gpt-oss-120b*; `experiments/results/stream/`): the plain pool did not
   separate the arms, the strict pool did on one lesson and lost it on the
   rows the record overshot onto; `stream-probe.toml` was the endpoint check
@@ -329,7 +330,7 @@ implementation.
     closed session's calls at every close: one trace-store query per earlier
     session per close, which on a long run is a cost the channel's
     best-effort clause hides rather than prices.
-25. **The stream run.** `experiments/stream.toml` ran on 2026-09-13 (README,
+25. **The stream run.** `experiments/stream.toml` ran on 2026-09-13 (`results.md`,
     *The stream on gpt-oss-120b*; `experiments/results/stream/`): every arm,
     from the tree at 67c9ff0 with the close fix 1707b72, the detached arms
     redrawn alone afterwards, the strict attached arm rerun from scratch

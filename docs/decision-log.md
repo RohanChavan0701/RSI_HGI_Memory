@@ -6,7 +6,9 @@ where the build stands, the leftover work and housekeeping. A decision here is a
 past choice and its risk; a leftover item there is work still to be done, and
 those items reference these decisions by number ("decision 21", "decision 96").
 The numbering runs 1 through 96 with a duplicate 60 (two decisions share the
-number); it is kept as authored so the cross-references stay valid.
+number); it is kept as authored so the cross-references stay valid. Entries that cite
+"the README" for run numbers, the acceptance table or the sponsor bindings
+predate the move of that material into `results.md` and `implementation.md`.
 
 ## Decisions taken, and their risk
 
@@ -982,7 +984,7 @@ number); it is kept as authored so the cross-references stay valid.
     a stream/transfer design.
 89. **A text-to-SQL family whose convention is the database's own schema,
     and the credit correction it exposes** (commits `9379d35`, `f22c079`,
-    `c6685d1`, `ae758f0`, addressing DATASET-EVAL-RESEARCH.md's BIRD
+    `c6685d1`, `ae758f0`, addressing `research/dataset-eval-research.md`'s BIRD
     recommendation and its required evaluator correction). Three new
     families — `text2sql`, `text2sql-strict`, `text2sql-holdout` — over
     BIRD mini-dev's `financial` questions and one pinned SQLite database.

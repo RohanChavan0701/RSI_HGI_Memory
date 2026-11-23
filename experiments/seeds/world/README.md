@@ -188,7 +188,7 @@ faulted calls under a budget that allowed one; decision-log decision 64.)
 (10), twelve each of `mbpp`, `tables`, `api` (seed 0) — `http_fault_calls =
 2`, three rounds of two passes, consolidation every two passes, scored on
 `suite-v1`. The reference is the attached `gpt-oss-120b` arm of 2026-09-12
-(README, *The world on gpt-oss-120b*):
+(`docs/results.md`, *The world on gpt-oss-120b*):
 
 | pass | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|

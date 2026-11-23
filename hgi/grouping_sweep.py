@@ -4,7 +4,7 @@ Today an observation joins a recurrence by exact tuple-equality of the blind
 coder's ``shape`` (:func:`hgi.consolidate.group_observations`), and a group
 becomes admissible only when it draws on ``decision.independent_observations``
 distinct sessions (the independence bar, :func:`hgi.lint.independence`). Two
-failed model runs (``carry-forward.md`` items 32, 39) showed the cost: the
+failed model runs (``docs/carry-forward.md`` items 32, 39) showed the cost: the
 coder gives near-identical shapes to observations of the *same* lesson
 (``[http-tool, versioning]`` beside ``[http-tool]``), so exact-match splits one
 lesson into two sub-bar piles and neither is admitted.

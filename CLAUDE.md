@@ -15,6 +15,10 @@ Operational procedure lives in skills (see the end).
 - `experiments/` — experiment TOMLs, `seeds/` (hand-authored seed stores),
   `results/` (committed run outputs).
 - `tests/` — `pytest`.
+- `docs/` — the long-form docs: `spec.md` (the design), `implementation.md`
+  (what the code implements of it), `task-suite.md`, `experiments.md`,
+  `results.md` (every run's write-up), `decision-log.md`, `carry-forward.md`,
+  `research/` (literature and dataset briefs).
 
 ## Environment
 
@@ -35,10 +39,15 @@ Operational procedure lives in skills (see the end).
 - **Docs are standing, present-tense descriptions of what *is*.** READMEs,
   docstrings, and seed schema cards describe the current state, not "changed from
   X". Temporal notes stay out of the durable docs, split by kind: what's left to
-  do and where the build stands go in `carry-forward.md` (its "Leftover work"
-  to-do list); the decisions made and why each may be right or wrong go in
-  `decision-log.md` (the decision log). `carry-forward.md` stays future-facing —
-  a decision, once taken, moves to the log rather than bloating the to-do surface.
+  do and where the build stands go in `docs/carry-forward.md` (its "Leftover
+  work" to-do list); the decisions made and why each may be right or wrong go in
+  `docs/decision-log.md` (the decision log). The carry-forward stays
+  future-facing — a decision, once taken, moves to the log rather than bloating
+  the to-do surface.
+- **The root `README.md` is the front page and stays short:** what the project
+  is, how to run it, the headline results, where things live. A run's write-up
+  goes in `docs/results.md`, a mechanism's description in
+  `docs/implementation.md`; the README links to them and repeats neither.
 - Derive, don't duplicate: reuse existing helpers and registries rather than
   copying vocab lists or logic.
 
