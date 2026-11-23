@@ -33,11 +33,11 @@ hgi experiment models                                # the ids the endpoint serv
 | `experiments/transfer.toml` | `gpt-oss-120b` attached and detached, `gpt-oss-20b` attached; `genesis`, `conventions`, `api` and `transfer`, first two HTTP calls faulted | a convention held twice in different clothes: does a record admitted on one family score on the same convention re-dressed as another |
 | `experiments/stream.toml` | `gpt-oss-120b` attached and detached, `gpt-oss-20b` attached, on the `curriculum` pool; `gpt-oss-120b` attached and detached on `curriculum-strict`; ten batches of eight, consolidation every two, batches 1 and 2 revisited | the stream: first-sight performance on unseen tasks as the store grows, paired per batch and per lesson, with the same-shape recurrence per lesson; on the strict pool, whether the memory saves the discovery call |
 | `experiments/economy.toml` | `gpt-oss-120b` attached and detached on the `curriculum` pool, ten batches of eight, a different deal | the stream graded on quality: economy of calls and turns, and method transfer to the twin world, where correctness saturates |
-| `experiments/incidents.toml` | three actors on the `incidents` pool, each attached against its own detached ablation — `gpt-oss-120b`, `Llama-3.3-70B-Instruct` as the same-class peer, and `gpt-oss-20b` at `reasoning_effort = "low"` as the weak actor — plus the weak actor with `DeepSeek-V4-Pro` on the whole backward pass; the 36 tasks as a stream, twelve batches of three, consolidation every two, batches 1 and 2 revisited, faults off | first-sight diagnosis of unseen bundles balanced over the three decoy shapes, the four clothes of a scenario dealt into the same pool so a re-dressed bundle arrives after its source; `solution_economy` here is the step count — the cause readings over the calls the walk spent; the sweep pairs each actor against itself, and the seventh arm asks what a strong judge teaches a weak actor |
+| `experiments/incidents.toml` | three actors on the `incidents` pool, each attached against its own detached ablation, `gpt-oss-120b`, `Llama-3.3-70B-Instruct` as the same-class peer, and `gpt-oss-20b` at `reasoning_effort = "low"` as the weak actor, plus the weak actor with `DeepSeek-V4-Pro` on the whole backward pass; the 36 tasks as a stream, twelve batches of three, consolidation every two, batches 1 and 2 revisited, faults off | first-sight diagnosis of unseen bundles balanced over the three decoy shapes, the four clothes of a scenario dealt into the same pool so a re-dressed bundle arrives after its source; `solution_economy` here is the step count, the cause readings over the calls the walk spent; the sweep pairs each actor against itself, and the seventh arm asks what a strong judge teaches a weak actor |
 | `experiments/stream-probe.toml` | `gpt-oss-120b` attached and detached, two batches of five | a stream arm end to end on the endpoint |
 | `experiments/stream-smoke.toml` | stub, attached and detached, four batches of four | the stream runner end to end offline; the tests run it |
 | `experiments/incidents-smoke.toml` | stub, attached and detached on `incidents`, attached on `incidents-strict`, twelve batches of three | the incidents stream end to end offline over the three decoy shapes, the naive walk dying on the budget on both pools; the tests run it |
-| `experiments/reasoning-core.toml` | `Qwen3.6-35B-A3B` attached and detached, `gpt-oss-20b` attached, the backward pass on `DeepSeek-V4-Pro`, on the `reasoning-core` pool; the Qwen actor attached and detached on `reasoning-core-strict`; 24 tasks as six batches of four, consolidation every two, batches 1 and 2 revisited | first-sight produce-and-verify on unseen regexes and grammars: whether a method — verify with the checker before answering — transfers as a record; on the strict pool, whether it saves the repair call |
+| `experiments/reasoning-core.toml` | `Qwen3.6-35B-A3B` attached and detached, `gpt-oss-20b` attached, the backward pass on `DeepSeek-V4-Pro`, on the `reasoning-core` pool; the Qwen actor attached and detached on `reasoning-core-strict`; 24 tasks as six batches of four, consolidation every two, batches 1 and 2 revisited | first-sight produce-and-verify on unseen regexes and grammars: whether a method, verify with the checker before answering, transfers as a record; on the strict pool, whether it saves the repair call |
 | `experiments/text2sql.toml` | `gpt-oss-120b` attached and detached, `gpt-oss-20b` attached, the backward pass on `DeepSeek-V4-Pro`, on the `text2sql` and `text2sql-holdout` pools; `gpt-oss-120b` attached and detached on `text2sql-strict`; 16 questions as eight batches of two, consolidation every two, batches 1 and 2 revisited | first-sight text-to-SQL over one schema: whether the database's own conventions (TEXT dates, integer division, coded literals, a reserved column name) transfer as records to unseen questions; on the strict pool, whether the store saves the schema-discovery call |
 
 **Seeded arms.** Each of `stream`, `transfer`, `world`, `incidents`,
@@ -46,7 +46,7 @@ started from a hand-authored mature store under `experiments/seeds/<world>/`
 (`seed = "<world>"` on the arm, injected before pass 1 by `hgi/seeds.py`)
 instead of the empty genesis store. Seeded against attached against detached
 on the same batches reads what the injected decisions buy, what learning them
-costs, and — on the strict pools — whether an injected record saves the call
+costs, and, on the strict pools, whether an injected record saves the call
 the budget does not hold; `experiments/seeds/README.md` is the design and
 `experiments/seeds/AUTHORING.md` the rule a seed follows.
 
@@ -70,9 +70,9 @@ tokens and latency in Weave with `hgi.arm`, `hgi.pass` and `hgi.role` as
 attributes, so one filtered query charts tokens and seconds per pass by
 role and by the model that served the call, the backward pass charged to
 the pass it followed. A retrofitted arm (`runs/retrofit/<name>`, made by
-`hgi experiment retrofit`) is listed like any arm — a directory no
+`hgi experiment retrofit`) is listed like any arm, a directory no
 experiment file declares is read as an experiment from its `arm.json`
-files — and its Retrofit tab charts the snapshots the retrofit writes after
+files, and its Retrofit tab charts the snapshots the retrofit writes after
 every pass as they land: the observation pile by shape, one panel a state,
 and the store's counts pass by pass; a button reads the original store
 beside it from the source arm's history and names where the two part.
@@ -83,8 +83,8 @@ A suite experiment runs the same tasks every pass, so its curve measures
 whether the store learned *those* tasks. A **stream** experiment
 (`suite/stream.py`, the `[stream]` table of an arm) deals a pool into
 batches balanced over lessons and meets a new batch every pass: pass *k*
-boots with what the store holds, evaluates batch *k* **at first sight** —
-nothing in the store was learned on those tasks — closes on it, and
+boots with what the store holds, evaluates batch *k* **at first sight**,
+nothing in the store was learned on those tasks, closes on it, and
 consolidates at each round's end. Every batch is a validation set once and
 a training set afterwards, and the curve is first-sight performance on
 unseen tasks as the store grows: the shape a knowledge base is asked to
@@ -103,7 +103,7 @@ lessons their text mentions (a keyword heuristic, logged as one), the
 observations filed and what the consolidation after the pass admitted,
 declined, retired or dismissed; per lesson, the first-sight series as a
 grid of symbols, and the naive-shape failures before and after the first
-pass that had a record mentioning the lesson in context — the same-shape
+pass that had a record mentioning the lesson in context, the same-shape
 recurrence the memory exists to stop; and beside every pass rate the
 quality means, `economy / turns / transfer` (economy derived from the
 row's call counts and the task's floor, so it reads on runs scored before
