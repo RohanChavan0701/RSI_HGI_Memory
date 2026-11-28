@@ -96,3 +96,10 @@ def test_the_driver_interleaves_resumes_and_the_analysis_reads_it_back(tmp_path,
     assert problems == [] and len(rows) == 5 * 63
     assert {r["kind"] for r in rows} == set(m.KINDS) and all(r["answer"] == m.NO_ANSWER for r in rows), "the stub dies on the budget"
     assert "clean" in m.report(rows, problems, b=20)
+
+
+def test_a_bare_string_error_is_classified_not_a_crash():
+    from suite.lessons import error_class
+
+    assert error_class("model call failed: timeout") == "endpoint" and error_class("something odd") == "other"
+    assert error_class({"message": "HTTP 410 Gone", "cause": None}) == "http-410" and error_class(None) == "none"

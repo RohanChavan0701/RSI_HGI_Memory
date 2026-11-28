@@ -91,11 +91,12 @@ _CLASSES = (("HTTP 410", "http-410"), ("HTTP 401", "http-401"), ("HTTP 404", "ht
             ("not JSON", "not-json"), ("JSONDecodeError", "json-decode"), ("no scripted policy", "no-policy"))
 
 
-def error_class(error: dict[str, Any] | None) -> str:
-    """The class of a row's error, read off its message and cause by the tool layer's own markers."""
+def error_class(error: dict[str, Any] | str | None) -> str:
+    """The class of a row's error, read off its message and cause by the tool layer's own markers. A model may report
+    its error as a bare string instead of ``{message, cause}``; that string is read as the message."""
     if not error:
         return "none"
-    text = f"{error.get('message') or ''} {error.get('cause') or ''}"
+    text = error if isinstance(error, str) else f"{error.get('message') or ''} {error.get('cause') or ''}"
     for marker, cls in _CLASSES:
         if marker in text:
             return cls
