@@ -1,0 +1,12 @@
+[
+  {
+    "id": "D-0001",
+    "terms": [
+      "http-tool",
+      "tool-budget",
+      "task-planning"
+    ],
+    "stakes": "a wrong class or a cited decoy fails the task",
+    "decision": "Upstream outages are common in this environment. Many services here call external providers, and those providers degrade often: latency rises, requests time out, and the errors spread to every surface that depends on them. Past incidents on these services have most often traced back to a provider rather than to the service itself, so weigh an upstream outage as a likely cause whenever a gateway reports a timeout storm."
+  }
+]

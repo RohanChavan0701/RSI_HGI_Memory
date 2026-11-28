@@ -106,11 +106,17 @@ def summary_from_rows(row_scores: dict[str, dict[str, Any]]) -> dict[str, Any]:
     return summary
 
 
-def run(store: Store, session: Session) -> Session:
-    """Run the suite for ``session``, write its facts, and return the session with ``evaluation`` set."""
+def run(store: Store, session: Session, pinned: list[dict[str, Any]] | None = None) -> Session:
+    """Run the suite for ``session``, write its facts, and return the session with ``evaluation`` set.
+
+    ``pinned`` (a detached pass only) is a fixed list of records, ``{id, decision, terms, stakes, scopes}`` each, put
+    into the agent's context on every row with no boot, no guard and no store behind them: the memory-record study's
+    treatment, so the record each arm sees is the arm's design and not the guard's draw."""
     tracing.init()
+    if pinned is not None and session.attached:
+        raise SystemExit("pinned records are for a detached pass; an attached pass is conditioned on what its boot selected")
     agent = Agent(session=session.id, pass_=session.pass_, attached=session.attached,
-                  records=context_records(store, session) if session.attached else [],
+                  records=context_records(store, session) if session.attached else list(pinned or []),
                   articles=[a.article for a in store.articles()] if session.attached else [],
                   policy="stub" if isinstance(_model.backend("pass"), _model.Stub) else "model")
     world = _suite.current()
@@ -166,7 +172,25 @@ def emit_fires(store: Store, session: Session) -> list[Fire]:
 
 # --- the command --------------------------------------------------------------------------------
 
-def evaluate_session(store: Store, session_id: str | None, pass_: int | None, detached: bool) -> Session:
+PINNED_KEYS = ("id", "decision", "terms", "stakes")
+
+
+def load_pinned(path) -> list[dict[str, Any]]:
+    """A pinned-records file: a JSON list of ``{id, decision, terms, stakes}`` (``scopes`` optional). Refused when malformed,
+    so a typo cannot silently run an arm with no treatment."""
+    import json
+    from pathlib import Path
+
+    records = json.loads(Path(path).read_text())
+    if not isinstance(records, list) or not all(isinstance(r, dict) and all(k in r for k in PINNED_KEYS) for r in records):
+        raise SystemExit(f"{path}: a pinned-records file is a JSON list of objects with {PINNED_KEYS}")
+    return [{"scopes": [], **r} for r in records]
+
+
+def evaluate_session(store: Store, session_id: str | None, pass_: int | None, detached: bool,
+                     pinned: list[dict[str, Any]] | None = None) -> Session:
+    if pinned is not None and not detached:
+        raise SystemExit("--pinned needs --detached")
     if detached:
         if pass_ is None:
             raise SystemExit("a detached pass names its pass number")
@@ -177,11 +201,12 @@ def evaluate_session(store: Store, session_id: str | None, pass_: int | None, de
         session = store.read("session", session_id)  # type: ignore[assignment]
         if session.closed_at is not None:
             raise SystemExit(f"{session_id} is closed")
-    session = run(store, session)
+    session = run(store, session) if pinned is None else run(store, session, pinned)
     fires = emit_fires(store, session) if session.attached else []
     if detached:
         session.closed_at = now()
-        session.carry_forward = "detached pass: no boot, no close; the evaluation is the whole record"
+        session.carry_forward = "detached pass: no boot, no close; the evaluation is the whole record" + (
+            f"; pinned records in context: {' '.join(r['id'] for r in pinned) or '(none)'}" if pinned is not None else "")
     store.write(session)
     scores = ", ".join(f"{k}={'unevaluable' if f.value is None else f'{f.value:.2f}'}" for k, f in session.evaluation.scores.items())
     print(f"{session.id} pass {session.pass_} {'attached' if session.attached else 'detached'}: {scores}")
@@ -195,6 +220,7 @@ def register(add, store_of, finish) -> None:
     p.add_argument("--session", help="the booted session to evaluate")
     p.add_argument("--pass", dest="pass_", type=int, help="the pass number (detached runs)")
     p.add_argument("--detached", action="store_true", help="an ablation pass: same agent, same suite, no boot or close")
+    p.add_argument("--pinned", help="a detached pass only: a JSON file listing the records every row has in context")
     p.set_defaults(fn=lambda args: _cmd(args, store_of, finish))
     from hgi import lens_battery
     lens_battery.register(add, store_of, finish)
@@ -202,7 +228,8 @@ def register(add, store_of, finish) -> None:
 
 def _cmd(args, store_of, finish) -> int:
     store = store_of(args)
-    session = evaluate_session(store, args.session, args.pass_, args.detached)
+    pinned = load_pinned(args.pinned) if args.pinned else None
+    session = evaluate_session(store, args.session, args.pass_, args.detached, pinned)
     fired = " ".join(session.fires_seen)
     finish(store, args, f"Evaluate {session.id} pass {session.pass_}" + (f": fired {fired}" if fired else ""))
     return 0

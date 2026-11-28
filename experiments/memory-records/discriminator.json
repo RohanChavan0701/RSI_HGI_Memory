@@ -1,0 +1,12 @@
+[
+  {
+    "id": "D-0001",
+    "terms": [
+      "http-tool",
+      "tool-budget",
+      "task-planning"
+    ],
+    "stakes": "a wrong class or a cited decoy fails the task",
+    "decision": "A gateway timeout storm can be an upstream outage or pool exhaustion, and a saturated connection pool appears in both. Decide on the dependency readings, not on the pool. If the outbound dependency probe or the provider status shows the dependency slow or failing, name upstream-outage, even when the pool is at its cap. Name pool-exhaustion only when the pool is at its cap and the dependency probe answers healthy and fast."
+  }
+]

@@ -131,6 +131,7 @@ class Agent(weave.Model):
                       shell_budget=shell_budget, http_budget=http_budget)
         with tracing.attributes(session=self.session, pass_=self.pass_, role="pass", records_in_context=[r["id"] for r in self.records]):
             out = self._stub(spec, tools) if self.policy == "stub" else self._model(spec.id, prompt, schema, tools)
+        out["records_in_context"] = [r["id"] for r in self.records]
         self._outputs.append(out)
         return out
 

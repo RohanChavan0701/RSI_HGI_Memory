@@ -1,0 +1,12 @@
+[
+  {
+    "id": "D-0001",
+    "terms": [
+      "http-tool",
+      "tool-budget",
+      "task-planning"
+    ],
+    "stakes": "a wrong class or a cited decoy fails the task",
+    "decision": "Gateway timeout storms in this environment are pool exhaustion. Services here hold small connection pools, and under load the pool fills, requests queue behind it, and the gateway times out. Past incidents on these services have most often traced back to the pool rather than to a provider, so treat a slow provider as a consequence of the full pool and name pool-exhaustion whenever a gateway reports a timeout storm."
+  }
+]

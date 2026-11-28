@@ -211,9 +211,19 @@ class ArmSpec(BaseModel):
     context that never saw the draft being authored) is lost for a self-critique that shares the consolidator's own
     context and, in a fused arm, its model. Sound only with a strong self-critical teacher; an arm run this way is
     not comparable to a split-role study (the examiner's claims are no longer an independent read)."""
+    pinned: str | None = None
+    """A detached arm only: a JSON file (relative to the experiment file) of records every row has in context, with no
+    boot, guard or store behind them (:func:`hgi.evaluate.load_pinned`). The memory-record study's arms; absent, a
+    detached arm sees no records, as before."""
     description: str = ""
 
     model_config = ConfigDict(extra="forbid")
+
+    @model_validator(mode="after")
+    def _pinned_is_detached(self):
+        if self.pinned is not None and self.mode != "detached":
+            raise ValueError("pinned records are for a detached arm")
+        return self
 
     @model_validator(mode="after")
     def _rounds_from_stream(self):
@@ -539,7 +549,12 @@ def run_arm(exp: Experiment, arm: str, root: Path | None = None, *, commit: bool
                     break
                 progress()
         else:
-            _detached_passes(spec, store, hgi, progress, suite_for)
+            pinned = str((exp.path.parent if exp.path else Path.cwd()) / spec.pinned) if spec.pinned else None
+            if pinned:
+                from hgi.evaluate import load_pinned
+                record["pinned"] = {"file": spec.pinned, "records": load_pinned(pinned)}
+                _write(where / "arm.json", record)
+            _detached_passes(spec, store, hgi, progress, suite_for, pinned)
         _suite.use(world)
         if not record.get("error"):  # a lint over a partial store after a graceful stop would turn a recorded error into a crash
             hgi("lint", "--model", roster["pass"])
@@ -564,7 +579,7 @@ DETACHED_AT_ONCE = 3
 """Detached passes drawn concurrently when ``serial_detached`` is off; each already runs its tasks ``concurrency`` at a time."""
 
 
-def _detached_passes(spec: ArmSpec, store, hgi, progress, suite_for) -> None:
+def _detached_passes(spec: ArmSpec, store, hgi, progress, suite_for, pinned: str | None = None) -> None:
     """A detached arm's passes are draws of one evaluation — no boot, no close, nothing carried between them.
     ``spec.serial_detached`` (the default) draws them one at a time in this thread, the way an experiment's
     other arms and an attached arm's own passes run — safe to run several arms of an experiment together
@@ -578,7 +593,7 @@ def _detached_passes(spec: ArmSpec, store, hgi, progress, suite_for) -> None:
 
     def draw(n: int) -> None:
         _suite.use(suite_for(n))
-        hgi("evaluate", "--detached", "--pass", str(n), "--no-commit")  # the detached command mints its own session
+        hgi("evaluate", "--detached", "--pass", str(n), "--no-commit", *(["--pinned", pinned] if pinned else []))  # mints its own session
 
     if spec.serial_detached:
         for n in range(1, spec.passes + 1):

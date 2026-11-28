@@ -1,0 +1,65 @@
+# The memory-record study (experiments/ANALYSIS_PLAN_memory_records.md, predictions in PREDICTION_memory_records.md).
+# Does a hand-written record teach pool-exhaustion vs upstream-outage discrimination, or only shift the prior?
+# Ten arms: five record contents x two models. Every arm is a detached pass over incidents-wide (63 tasks) with one
+# pinned record in every row's context, or none: no boot, no guard, no close, no consolidation, so the record each
+# row sees is the arm's design. Each arm here is ONE replicate. The ten replicates per task, interleaved across arms
+# in a shuffled order, are driven by `uv run python -m suite.memory_records run`, which writes each replicate under
+# runs/memory-records/r01 .. r10. `uv run python -m suite.memory_records analyze` prints every pre-registered table.
+#
+# Temperature 1.0 so replicates differ (earlier runs used 0.0). gpt-oss-20b at low effort, as in incidents.toml.
+# The world faults nothing, as in incidents.toml. Ids are W&B Inference ids as listed on 2026-09-13.
+name = "memory-records"
+description = "record content varied, tasks fixed: prior shift against discrimination on the pool/outage pair"
+weave_project = "hgi-experiments"
+
+[models.gpt-oss-120b-t1]
+id = "openai/gpt-oss-120b"
+temperature = 1.0
+
+[models.gpt-oss-20b-low-t1]
+id = "openai/gpt-oss-20b"
+reasoning_effort = "low"
+temperature = 1.0
+
+[defaults]
+mode = "detached"
+rounds = 1
+passes_per_round = 1
+concurrency = 4
+
+[defaults.suite]
+families = ["incidents-wide"]
+
+[defaults.suite.faults]
+http_fault_fraction = 0.0
+
+[arms.120b-none]
+model = "gpt-oss-120b-t1"
+pinned = "memory-records/none.json"
+[arms.120b-irrelevant]
+model = "gpt-oss-120b-t1"
+pinned = "memory-records/irrelevant.json"
+[arms.120b-prior-only]
+model = "gpt-oss-120b-t1"
+pinned = "memory-records/prior-only.json"
+[arms.120b-discriminator]
+model = "gpt-oss-120b-t1"
+pinned = "memory-records/discriminator.json"
+[arms.120b-misleading]
+model = "gpt-oss-120b-t1"
+pinned = "memory-records/misleading.json"
+[arms.20b-none]
+model = "gpt-oss-20b-low-t1"
+pinned = "memory-records/none.json"
+[arms.20b-irrelevant]
+model = "gpt-oss-20b-low-t1"
+pinned = "memory-records/irrelevant.json"
+[arms.20b-prior-only]
+model = "gpt-oss-20b-low-t1"
+pinned = "memory-records/prior-only.json"
+[arms.20b-discriminator]
+model = "gpt-oss-20b-low-t1"
+pinned = "memory-records/discriminator.json"
+[arms.20b-misleading]
+model = "gpt-oss-20b-low-t1"
+pinned = "memory-records/misleading.json"

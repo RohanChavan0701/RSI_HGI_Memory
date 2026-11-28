@@ -1,0 +1,12 @@
+[
+  {
+    "id": "D-0001",
+    "terms": [
+      "http-tool",
+      "tool-budget",
+      "task-planning"
+    ],
+    "stakes": "a wrong class or a cited decoy fails the task",
+    "decision": "Log retention here follows a fixed schedule. Application logs are kept for fourteen days, gateway access logs for thirty days, and audit logs for one year. Rotation runs nightly at 02:00 UTC and compresses the previous day's files. When a task asks for a log older than its retention window, report that it has aged out instead of searching archives that do not hold it, and name the window."
+  }
+]
