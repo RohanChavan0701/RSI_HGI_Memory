@@ -432,3 +432,14 @@ models on Modal and trace with Arize Phoenix instead. Deviations:
     stopped because of it. Later protocol checks printed row counts and problems only.
 12. **120b block.** Finished at 09:32 UTC, exit 0. All 50 arms, 3,150 rows, no protocol
     problems, no arm errors, no reruns.
+13. **20b crash after replicate 1, arm prior-only.** At 09:37 UTC the driver stopped
+    with an `AttributeError`. One gpt-oss-20b row reported its error as a bare string
+    instead of `{message, cause}`. The health summary the runner writes after each arm
+    (`hgi/evolution.py`, via `suite.lessons.error_class`) called `.get` on it. The crash
+    came after the arm's 63 rows had been scored and written to its session, so the
+    arm's data is complete. The arm is kept, not rerun, and it skipped only the store
+    lint. The fix, `bc4868b`, reads a string error as the message. It touches
+    diagnostics only, not prompts, scoring or the rows. The rest of the 20b block runs
+    on that commit, so its arms record a different code commit from the 120b block and
+    the first three 20b arms. The end-of-chain `modal app stop` also failed, because it
+    waited for confirmation. It now passes `-y`.
