@@ -177,7 +177,12 @@ the write-up must say how this study differs, before any claim that it is new.
 
 ## Deviations
 
-None yet. Any change to the design, the records, the tasks, the models, the sample
+2026-11-27, before any model call: five implementation deviations are logged in the
+analysis plan's Deviations section (a new 63-task family instead of changing
+`incidents`, pinned records on a detached pass, the context check, faults off, and row
+retries). None changes a prediction, a hypothesis or a falsification criterion.
+
+Any change to the design, the records, the tasks, the models, the sample
 count or the analysis after this commit is listed here with its date, its reason, and
 whether any result of this study existed when it was made. A deviation never changes
 the predictions above; it is reported next to them.

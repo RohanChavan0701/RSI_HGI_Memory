@@ -346,6 +346,52 @@ that it is new.
 
 ## Deviations
 
-None yet. Log format: date, what changed, why, and whether any result of this study
-existed at the time. The suite hash, the engineering commits, and the prompt hashes are
-logged here too, as entries rather than deviations.
+Log format: date, what changed, why, and whether any result of this study existed at the
+time. The suite hash, the engineering commits, and the prompt hashes are logged here too,
+as entries rather than deviations.
+
+### 2026-11-27, before any model call (no result of this study existed)
+
+Entries:
+
+- **Engineering commits.** `5449bac` adds the 63-task family. `56e5346` adds pinned
+  records, the experiment file `experiments/memory-records.toml` and the pinned record
+  files under `experiments/memory-records/`. `50d4b2a` adds the replicate driver and the
+  analysis, `python -m suite.memory_records run` and `... analyze`. None of them touches
+  close, consolidate, the coder, the drafter or the backward-pass roles.
+- **Suite hash.** `incidents-wide` with faults off, as the experiment file runs it:
+  `09280dfe1979`, 63 tasks.
+- **Prompt hashes.** Not logged separately. Each replicate's `arm.json` records the code
+  commit it ran from, which fixes the pass role prompt and every task prompt. A
+  replicate whose commit differs from the others is a deviation.
+
+Deviations in how the plan is carried out. The design, the records, the predictions and
+the analysis are unchanged.
+
+1. **Enlargement as a new family.** The plan says `CLOTHES` goes from 4 to 7. Changing
+   `incidents` itself would have changed the suite hash of every earlier incidents run
+   and of `experiments/incidents.toml`. Instead a new family, `incidents-wide`, holds
+   7 clothes. Its dressings 0 to 3 are exactly the `incidents` tasks (a test checks
+   prompts, routes, budgets and lessons). Dressings 4 to 6 draw on a separate table of 3
+   more names per reading and service. `incidents` and `incidents-strict` keep their
+   hashes, `7f1658c9f9e7` and `3a6757b716db`, checked against `main`.
+2. **How the record reaches context.** The plan describes a store holding one record.
+   The implementation is a detached pass with a pinned-records file: every row's
+   context holds exactly the file's records, with no boot, no guard and no store
+   behind them. Two consequences. First, run-protocol step 1 (the store's git tree
+   hash) has nothing to check, because no arm's store holds a record. Second, no arm
+   has the constitution articles in context. Earlier attached runs did, so this is one
+   more reason their numbers are context and not this study's baseline. All arms are
+   alike in this, so it does not touch any comparison here.
+3. **Fixed-context check.** Run-protocol step 2 is checked by `analyze`, from a
+   `records_in_context` field each row now carries, against the arm's pinned ids. A
+   mismatch prints as a protocol problem. The replicate is then rerun by deleting its
+   arm directory and running `run` again.
+4. **Faults off.** The plan does not state the fault profile. The experiment file sets
+   `http_fault_fraction = 0.0`, as `experiments/incidents.toml` does. The family's
+   budget leaves one spare call, and a transient fault would use it up.
+5. **Row retries.** Run-protocol step 7 says a failing row is retried up to 3 times.
+   The implementation relies on the retries already in place: the endpoint client's
+   own (5, with backoff) and the runner's retry of a failed evaluation (3 tries). It
+   adds no separate per-row retry. A row still failing after those is scored
+   `no-answer`, kept and counted, as the plan says.
