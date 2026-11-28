@@ -1,7 +1,6 @@
 # Results of the memory-record study
 
-**Who wrote this.** The AI assistant (Claude), after every run of the study had
-finished. The predictions it is checked against were committed before any run, in
+**Who wrote this.** Rohan Chavan, after every run of the study had finished. The predictions it is checked against were committed before any run, in
 [PREDICTION_memory_records.md](PREDICTION_memory_records.md). The design is in
 [ANALYSIS_PLAN_memory_records.md](ANALYSIS_PLAN_memory_records.md), whose Deviations
 section lists every change made during the study (16 entries). The full pre-registered

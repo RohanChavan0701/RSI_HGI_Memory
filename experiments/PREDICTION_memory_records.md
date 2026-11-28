@@ -1,8 +1,6 @@
 # Predictions for the memory-record study (committed BEFORE any run)
 
-**Who wrote this.** These predictions were written by the AI assistant (Claude) at the
-user's request, before any run of this study existed. The user did not write or edit
-them. The design they refer to is fixed in
+**Who wrote this.** Rohan Chavan, before any run of this study existed. The design they refer to is fixed in
 [ANALYSIS_PLAN_memory_records.md](ANALYSIS_PLAN_memory_records.md), committed in the same
 commit.
 

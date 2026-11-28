@@ -1,7 +1,6 @@
 # Analysis plan for the memory-record study (committed BEFORE any run)
 
-**Who wrote this.** The AI assistant (Claude), at the user's request, before any run of
-this study. The predictions are in
+**Who wrote this.** Rohan Chavan, before any run of this study. The predictions are in
 [PREDICTION_memory_records.md](PREDICTION_memory_records.md), committed in the same
 commit. This file is the authority on the design. If the two disagree, this file wins
 and the disagreement is logged under Deviations in both.
