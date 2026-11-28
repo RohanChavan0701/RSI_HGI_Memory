@@ -75,7 +75,9 @@ def phoenix() -> None:
         return
     from phoenix.otel import register
 
-    register(project_name="memory-records", auto_instrument=True, batch=True)
+    # HTTP, not gRPC: the gRPC exporter's threads broke a forked `git init` with SIGPIPE mid-run (deviation 14).
+    endpoint = os.environ["PHOENIX_COLLECTOR_ENDPOINT"].rstrip("/") + "/v1/traces"
+    register(project_name="memory-records", endpoint=endpoint, protocol="http/protobuf", auto_instrument=True, batch=True)
 
 
 def run(exp_path: Path, replicates: int, root: Path, models=MODELS, commit: bool = True) -> None:
