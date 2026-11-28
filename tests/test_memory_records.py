@@ -20,7 +20,6 @@ def _stub_copy(tmp_path: Path) -> _experiment.Experiment:
     (tmp_path / "memory-records").mkdir()
     for f in (EXPERIMENTS / "memory-records").glob("*.json"):
         (tmp_path / "memory-records" / f.name).write_text(f.read_text())
-    src = src.replace('weave_project = "hgi-experiments"\n', "")  # offline: trace nowhere
     toml = tmp_path / "memory-records.toml"
     toml.write_text(src)
     return _experiment.load(toml)

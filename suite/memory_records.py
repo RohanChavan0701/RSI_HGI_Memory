@@ -65,9 +65,23 @@ def finished(where: Path) -> bool:
     return bool(rec.get("finished_at")) and not rec.get("error") and len(rec.get("sessions") or []) == 1
 
 
+def phoenix() -> None:
+    """Trace every OpenAI-client call to Arize Phoenix when ``PHOENIX_COLLECTOR_ENDPOINT`` is set (a local
+    ``phoenix serve``). Off otherwise. Needs ``arize-phoenix-otel`` and ``openinference-instrumentation-openai``
+    (``uv pip install``, so ``pyproject.toml`` and ``uv.lock`` stay as they are)."""
+    import os
+
+    if not os.environ.get("PHOENIX_COLLECTOR_ENDPOINT"):
+        return
+    from phoenix.otel import register
+
+    register(project_name="memory-records", auto_instrument=True, batch=True)
+
+
 def run(exp_path: Path, replicates: int, root: Path, models=MODELS, commit: bool = True) -> None:
     from hgi import experiment as _experiment
 
+    phoenix()
     exp = _experiment.load(exp_path)
     for r in range(1, replicates + 1):
         for model in models:

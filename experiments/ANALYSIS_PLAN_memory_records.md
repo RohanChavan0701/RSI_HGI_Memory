@@ -395,3 +395,30 @@ the analysis are unchanged.
    own (5, with backoff) and the runner's retry of a failed evaluation (3 tries). It
    adds no separate per-row retry. A row still failing after those is scored
    `no-answer`, kept and counted, as the plan says.
+
+### 2026-11-28, before any study call (no result of this study existed)
+
+The machine that runs the study holds no W&B key, and the author chose to serve the
+models on Modal and trace with Arize Phoenix instead. Deviations:
+
+6. **Endpoint.** vLLM 0.34.0 on Modal (`cloud/modal_vllm.py`), one H100 per model, one
+   container at most, instead of W&B Inference. Same model ids and the same published
+   weights (`openai/gpt-oss-120b`, `openai/gpt-oss-20b`, native MXFP4), served with
+   vLLM's gpt-oss tool-call and reasoning parsers. W&B's serving stack is not known, so
+   this study's numbers are not comparable to the earlier W&B runs. Its baseline is its
+   own `none` arm, as before, so no comparison inside the study changes. The URLs and
+   the server key come from the environment, not the committed experiment file.
+7. **Tracing.** No Weave project. Every model call is traced to a local Arize Phoenix
+   server (`PHOENIX_COLLECTOR_ENDPOINT`), for reading transcripts. The analysis does not
+   read traces.
+8. **Concurrency.** 16 tasks at a time per arm instead of 4. The 4 was set by W&B's
+   rate limit, which a dedicated server does not have. Rows do not depend on each other.
+9. **Model order.** All 10 replicates of gpt-oss-120b run first, then all 10 of
+   gpt-oss-20b, instead of alternating models inside each replicate. Within a model the
+   five arms still run in the plan's seeded shuffled order per replicate. Alternating
+   would restart a GPU about 20 times. Comparisons inside a model are unchanged. A
+   difference between models (H6) now also carries any drift over the run's hours.
+10. **Cost cap.** Each model's block runs under a 3-hour wall-clock limit, about 12 USD
+    of H100 time at Modal's listed price, so the study cannot spend more than about
+    25 USD. A block that hits the limit stops. The driver resumes it later from the last
+    finished arm, and the stop is logged here.

@@ -7,17 +7,24 @@
 # runs/memory-records/r01 .. r10. `uv run python -m suite.memory_records analyze` prints every pre-registered table.
 #
 # Temperature 1.0 so replicates differ (earlier runs used 0.0). gpt-oss-20b at low effort, as in incidents.toml.
-# The world faults nothing, as in incidents.toml. Ids are W&B Inference ids as listed on 2026-09-13.
+# The world faults nothing, as in incidents.toml.
+#
+# Endpoint: vLLM on Modal (cloud/modal_vllm.py), not W&B Inference; see the analysis plan's Deviations. The URLs and the
+# server key come from the environment (`set -a; . ./.env.modal; set +a`). Nothing is traced to Weave. Set
+# PHOENIX_COLLECTOR_ENDPOINT (a local `phoenix serve`) and the driver traces every model call to Arize Phoenix.
 name = "memory-records"
 description = "record content varied, tasks fixed: prior shift against discrimination on the pool/outage pair"
-weave_project = "hgi-experiments"
 
 [models.gpt-oss-120b-t1]
 id = "openai/gpt-oss-120b"
+base_url = "${HGI_VLLM_120B_URL}/v1"
+api_key_env = "HGI_VLLM_KEY"
 temperature = 1.0
 
 [models.gpt-oss-20b-low-t1]
 id = "openai/gpt-oss-20b"
+base_url = "${HGI_VLLM_20B_URL}/v1"
+api_key_env = "HGI_VLLM_KEY"
 reasoning_effort = "low"
 temperature = 1.0
 
@@ -25,7 +32,7 @@ temperature = 1.0
 mode = "detached"
 rounds = 1
 passes_per_round = 1
-concurrency = 4
+concurrency = 16
 
 [defaults.suite]
 families = ["incidents-wide"]

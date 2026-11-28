@@ -125,6 +125,8 @@ class ModelSpec(BaseModel):
     id: str
     """The model id the endpoint serves — ``openai/gpt-oss-120b`` on W&B Inference."""
     base_url: str = _model.WANDB_INFERENCE
+    """``$VAR`` and ``${VAR}`` expand from the environment when the backend is built, so a self-hosted endpoint's URL
+    stays out of the committed file."""
     api_key_env: str = "WANDB_API_KEY"
     """The environment variable holding the key. On W&B Inference an absent variable falls back to the netrc entry ``wandb login`` wrote."""
     temperature: float = 0.0
@@ -148,12 +150,15 @@ class ModelSpec(BaseModel):
             return b
         if self.provider == "claude-cli" or self.base_url == _model.CLAUDE_CLI_SENTINEL:
             return _model.ClaudeCLI(model=self.id)
-        on_wandb = self.base_url.startswith(_model.WANDB_INFERENCE)
+        base_url = os.path.expandvars(self.base_url)
+        if "$" in base_url:
+            raise SystemExit(f"model {self.id!r}: base_url {self.base_url!r} names an unset environment variable")
+        on_wandb = base_url.startswith(_model.WANDB_INFERENCE)
         key = os.environ.get(self.api_key_env) or (_model.wandb_api_key() if on_wandb else None)
         if not key:
             raise SystemExit(f"model {self.id!r}: ${self.api_key_env} is not set" + (" and wandb holds no key" if on_wandb else ""))
         project = self.project or (_wandb_project() if on_wandb else None)
-        return _model.OpenAICompatible(self.base_url, key, self.id, temperature=self.temperature, project=project,
+        return _model.OpenAICompatible(base_url, key, self.id, temperature=self.temperature, project=project,
                                        reasoning_effort=self.reasoning_effort)
 
 
