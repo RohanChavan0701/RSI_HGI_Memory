@@ -105,6 +105,7 @@ Details and caveats are in `docs/results.md`.
 | Reasoning-core, 24 tasks | Qwen3.6-35B | 0.79 | 0.88 | invalid: the shell lacked `nltk` |
 | Incidents, 36 tasks | gpt-oss-120b | 0.47 | 0.47 | no record reached context, bug since fixed |
 | Incidents, hand-written records | gpt-oss-120b | 0.69 | 0.47 | the one gain. gpt-oss-20b got none |
+| Memory-record study, 63 tasks x 10 | gpt-oss-120b | 0.93 (prior-only), 0.88 (discriminator) | 0.88 | records shift the prior, not discrimination. `experiments/RESULTS_memory_records.md` |
 
 Two later pilots on NVIDIA Nemotron, written up next to their traces:
 

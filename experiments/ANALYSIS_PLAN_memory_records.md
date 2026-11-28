@@ -457,3 +457,10 @@ models on Modal and trace with Arize Phoenix instead. Deviations:
     reads it, so the remaining 20b arms (from replicate 9, `discriminator`) run with
     tracing off. Every arm before that, all of 120b and 20b replicates 1 to 8 and part
     of 9, was traced over gRPC.
+16. **Run finished.** The 20b block ended at 10:01 UTC, and the Modal app was stopped.
+    All 100 arms have 10 replicates of 63 rows, 6,300 rows in all, with no protocol
+    problems. Code commit per arm, from `arm.json`: all 50 120b arms `bd2803e`. The
+    20b arms: `8eeea42` (3), `b08bc48` (39), `bc4868b` (1), `fa11d95` (1), `56b5e9d`
+    (6). The commits after `bd2803e` change docs, diagnostics and tracing only. Modal
+    cost: 7.81 USD. Results:
+    [RESULTS_memory_records.md](RESULTS_memory_records.md).

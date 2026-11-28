@@ -9,6 +9,15 @@ The workflow-drift and tool-output-injection pilots on NVIDIA Nemotron are writt
 their traces: [experiments/workflow-probe.md](../experiments/workflow-probe.md) and
 [experiments/security-evidence.md](../experiments/security-evidence.md).
 
+The memory-record study, pre-registered and run with 10 samples per task on two
+models, is written up beside its predictions and plan:
+[experiments/RESULTS_memory_records.md](../experiments/RESULTS_memory_records.md). In
+short, no hand-written record taught either gpt-oss model to tell pool exhaustion from
+upstream outage. A base-rate record ("outages are common here") fixed the look-alike as
+well as a rule record did, and both moved the choice of family, not the sensitivity to
+evidence. That supports reading the incidents gain below (0.47 to 0.69) as a shifted
+prior.
+
 ## The demonstration and its acceptance bar
 
 The run of spec § 14 is in the store and in the Weave project
