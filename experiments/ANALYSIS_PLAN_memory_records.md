@@ -422,3 +422,13 @@ models on Modal and trace with Arize Phoenix instead. Deviations:
     of H100 time at Modal's listed price, so the study cannot spend more than about
     25 USD. A block that hits the limit stops. The driver resumes it later from the last
     finished arm, and the stop is logged here.
+
+### 2026-11-28, during the run
+
+11. **Mid-run look at outcomes.** At 08:32 UTC, while checking the protocol on the first
+    two finished arms (gpt-oss-120b, replicate 1, `none` and `prior-only`), the check
+    printed each arm's counts of answers by class, which is outcome data. No design,
+    record, prediction or analysis choice changed after it, and no arm was rerun or
+    stopped because of it. Later protocol checks printed row counts and problems only.
+12. **120b block.** Finished at 09:32 UTC, exit 0. All 50 arms, 3,150 rows, no protocol
+    problems, no arm errors, no reruns.
