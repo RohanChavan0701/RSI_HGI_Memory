@@ -451,3 +451,9 @@ models on Modal and trace with Arize Phoenix instead. Deviations:
     arms. The interrupted arm had made no model call, so this is a protocol rerun, not
     an outcome-based one. Arms after the fix record commit `198c56e`, which changes
     tracing transport only.
+15. **Tracing off for the last 20b arms.** After `198c56e`, Phoenix's HTTP exporter
+    failed at startup (`'HTTPSpanExporter' object has no attribute '_client'`) before
+    any model call. Tracing is for reading transcripts only and the analysis never
+    reads it, so the remaining 20b arms (from replicate 9, `discriminator`) run with
+    tracing off. Every arm before that, all of 120b and 20b replicates 1 to 8 and part
+    of 9, was traced over gRPC.
