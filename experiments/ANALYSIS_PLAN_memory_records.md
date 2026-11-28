@@ -443,3 +443,11 @@ models on Modal and trace with Arize Phoenix instead. Deviations:
     on that commit, so its arms record a different code commit from the 120b block and
     the first three 20b arms. The end-of-chain `modal app stop` also failed, because it
     waited for confirmation. It now passes `-y`.
+14. **20b stop at 09:51 UTC.** At the start of one 20b arm (replicate 9 or 10), the
+    runner's `git init` for the arm's store died with SIGPIPE before any model call.
+    The gRPC trace exporter's threads interfere with forked subprocesses. The chain
+    then stopped the Modal app as designed. Fix `198c56e`: trace to Phoenix over HTTP
+    instead of gRPC. The app was redeployed, and the driver resumed the unfinished
+    arms. The interrupted arm had made no model call, so this is a protocol rerun, not
+    an outcome-based one. Arms after the fix record commit `198c56e`, which changes
+    tracing transport only.
