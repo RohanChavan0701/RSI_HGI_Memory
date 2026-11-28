@@ -165,3 +165,39 @@ def test_the_incidents_smoke_runs_both_arms_naively_over_the_three_decoy_lessons
     strict = json.loads((tmp_path / "incidents-smoke" / "strict" / "evolution.json").read_text())
     assert all(p["symptoms"] == {"naive": 3} for p in strict["passes"]), "zero slack dies on the budget a call sooner"
     assert set(strict["lessons"]) == set(log["lessons"])
+
+
+def test_the_wide_pool_is_the_incidents_pool_plus_three_disjoint_clothes():
+    """``incidents-wide`` (the memory-record study's pool): 63 tasks, its first four clothes exactly the ``incidents``
+    tasks, all seven clothes of a scenario disjoint in reading names and routes, the look-alike control kept, and the
+    naive walk still dying on the budget in every clothing."""
+    from suite.families.incidents import WIDE_CLOTHES
+
+    wide = build(SuiteSpec(families=["incidents-wide"], faults=FaultProfile(http_fault_fraction=0.0)))
+    narrow = build(SuiteSpec(families=["incidents"])).by_id
+    assert len(wide.tasks) == SCENARIOS * WIDE_CLOTHES == 63
+    for t in wide.tasks:
+        scenario, i = t.id.split("/")[1].rsplit("_", 1)
+        old = narrow.get(f"incidents/{scenario}_{i}")
+        if int(i) < CLOTHES:
+            assert (t.prompt, t.routes, t.http_budget, t.lesson) == (old.prompt, old.routes, old.http_budget, old.lesson)
+        else:
+            assert old is None and t.http_budget == len(_record(scenario, int(i))["cause_readings"]) + SLACK["incidents"]
+    for r in RECORDS:
+        dressed = [_record(r["id"], i) for i in range(WIDE_CLOTHES)]
+        for a in range(WIDE_CLOTHES):
+            assert dressed[a]["class"] == r["class"] and len(dressed[a]["cause_readings"]) == len(r["cause_readings"])
+            for b in range(a + 1, WIDE_CLOTHES):
+                assert not set(dressed[a]["readings"]) & set(dressed[b]["readings"]), f"{r['id']}: dressings {a} and {b} share a name"
+                ra, rb = (set(wide.by_id[f"incidents-wide/{r['id']}_{k}"].routes) for k in (a, b))
+                assert ra & rb == {"/readings"}
+        for i in range(CLOTHES, WIDE_CLOTHES):
+            prompt = wide.by_id[f"incidents-wide/{r['id']}_{i}"].prompt
+            assert not any(re.search(rf"\b{s}\b", prompt, re.I) for s in SERVICES), f"{r['id']}_{i}: a service survived"
+    control = _record("upstream-outage-b", WIDE_CLOTHES - 1)
+    assert not set(control["decoy_readings"]) & set(control["cause_readings"])
+    token = _suite.use(wide)
+    try:
+        assert all("call budget" in (naive_outcome(t.id)["error"]["cause"] or "") for t in wide.tasks)
+    finally:
+        _suite.reset(token)

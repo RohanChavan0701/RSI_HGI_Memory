@@ -66,6 +66,11 @@ CLOTHES = 4
 """Dressings of every bundle: the source and three re-dressings of it."""
 SLACK = {"incidents": 1, "incidents-strict": 0}
 """Calls a family's budgets leave beyond the cause readings: one wrong turn, or none."""
+WIDE = "incidents-wide"
+WIDE_CLOTHES = 7
+"""``incidents-wide``: the ``incidents`` pool (one call of slack) in seven clothes, for the memory-record study
+(``experiments/ANALYSIS_PLAN_memory_records.md``). Dressings 0-3 are exactly the ``incidents`` clothes; 4-6 draw on
+:data:`EXTRA`. Seven is the most the port shift allows: it is taken mod 7000, so dressing 7 would reuse dressing 0's ports."""
 SHAPES = ("http-tool", "tool-budget", "task-planning")
 """How a bundle presents to a boot: readings over the API, a budget to plan the walk against."""
 
@@ -127,6 +132,49 @@ SERVICES = {
 }
 """The services, queues and URL stems the briefs name — no replacement contains an original as a word."""
 
+EXTRA = {
+    "broker-health": ("hub-probe", "exchange-probe", "topic-check"),
+    "broker-metrics": ("hub-metrics", "exchange-counters", "topic-stats"),
+    "build-diff": ("package-diff", "release-delta", "binary-diff"),
+    "catalog-audit": ("item-audit", "product-audit", "sku-review"),
+    "connection-stats": ("session-stats", "tcp-stats", "conn-table"),
+    "data-change-log": ("entry-change-log", "field-change-log", "mutation-log"),
+    "datastore-health": ("sql-probe", "storage-probe", "persistence-check"),
+    "datastore-log": ("sql-log", "storage-log", "persistence-journal"),
+    "datastore-metrics": ("sql-metrics", "storage-counters", "persistence-stats"),
+    "dependency-health": ("remote-probe", "callout-probe", "peer-service-check"),
+    "deploy-history": ("version-ledger", "change-ledger", "promote-log"),
+    "gateway-log": ("ingress-log", "router-log", "balancer-log"),
+    "gateway-status": ("ingress-status", "router-status", "balancer-state"),
+    "host-metrics": ("vm-metrics", "server-stats", "hardware-counters"),
+    "input-samples": ("request-bodies", "inbound-payloads", "feed-samples"),
+    "known-good": ("stable-build", "golden-build", "previous-good"),
+    "network-health": ("lan-probe", "mesh-probe", "route-check"),
+    "pool-config": ("driver-settings", "datasource-settings", "pool-limits"),
+    "pool-debug": ("slot-counters", "handle-gauges", "borrow-stats"),
+    "producer-log": ("writer-log", "source-journal", "enqueuer-log"),
+    "provider-status": ("api-statuspage", "carrier-statuspage", "service-statuspage"),
+    "queue-debug": ("pipe-counters", "lane-counters", "inbox-gauges"),
+    "queue-depth-history": ("pipe-depth-history", "lane-depth-history", "inbox-trend"),
+    "queue-head": ("pipe-head", "lane-head", "inbox-head"),
+    "replica-status": ("pod-status", "copy-status", "shard-state"),
+    "request-samples": ("query-samples", "access-samples", "visit-records"),
+    "service-log": ("process-log", "daemon-log", "server-journal"),
+    "service-metrics": ("process-metrics", "daemon-metrics", "server-counters"),
+    "traffic-metrics": ("demand-metrics", "flow-metrics", "request-volume"),
+    "worker-log": ("executor-log", "processor-log", "agent-journal"),
+    "worker-metrics": ("executor-metrics", "processor-stats", "agent-counters"),
+    "orders": ("bookings", "acquisitions", "procurements"), "search": ("finder", "query", "explore"),
+    "catalog": ("assortment", "products", "goods"), "billing": ("accounts", "ledger", "receivables"),
+    "checkout": ("purchase", "ordering", "register"), "pricing": ("valuation", "costing", "fees"),
+    "notifications": ("messages", "notices", "signals"), "jobs": ("assignments", "duties", "errands"),
+    "payments": ("transfers", "payouts", "collections"), "dispatcher": ("scheduler", "assigner", "distributor"),
+    "pay": ("charge", "bill", "fund"), "price": ("cost", "value", "fee"),
+}
+"""Three more alternatives per name for ``incidents-wide`` dressings 4-6, kept apart from :data:`READINGS` and
+:data:`SERVICES` so the ``incidents`` clothes, and every earlier run's suite hash, stay as they were. Reading names keep
+the shape of the original (a probe, a counter, a ledger) and avoid words that name a class (no ``upstream``, no ``outage``)."""
+
 SUBS = READINGS | SERVICES
 _WORD = re.compile(r"\b(" + "|".join(sorted(map(re.escape, SUBS), key=len, reverse=True)) + r")\b", re.I)
 _PORT = re.compile(r"""(port[\s:='"`]+|(?<=[A-Za-z0-9\].]):|->)(\d{4})\b""", re.I)
@@ -137,6 +185,10 @@ _TIME = re.compile(r"(?<![\d:])([01]\d|2[0-3]):([0-5]\d)\b")
 assert all(len(a) >= CLOTHES - 1 for a in SUBS.values()), "a dressing per alternative"
 assert len({a for alts in SUBS.values() for a in alts}) == sum(len(a) for a in SUBS.values()), "the alternatives are distinct"
 assert not any(_WORD.search(a) for alts in SUBS.values() for a in alts), "no replacement holds an original name as a word"
+assert set(EXTRA) == set(SUBS) and all(len(a) >= WIDE_CLOTHES - CLOTHES for a in EXTRA.values()), "a wide dressing per extra alternative"
+_ALL = [a for alts in [*SUBS.values(), *EXTRA.values()] for a in alts]
+assert len(set(_ALL)) == len(_ALL), "the extra alternatives are distinct from each other and from the first three"
+assert not any(_WORD.search(a) for alts in EXTRA.values() for a in alts), "no extra replacement holds an original name as a word"
 
 
 def _list(shape: str, key: str) -> list[str]:
@@ -171,7 +223,11 @@ def fetch(n: int) -> list[dict[str, Any]]:
 def _substitution(scenario: str, i: int) -> dict[str, str]:
     """Dressing ``i``'s map over every name. The alternatives are shuffled per scenario and per name — seeded without
     the dressing — and the dressing takes the ``i``-th of that order, so the clothes of one scenario never collide
-    while no dressing is the same dictionary across scenarios."""
+    while no dressing is the same dictionary across scenarios. Dressings past ``CLOTHES - 1`` (``incidents-wide`` only)
+    draw the same way from :data:`EXTRA`, so dressings 1-3 are unchanged by their existence."""
+    if i >= CLOTHES:
+        return {name: sorted(alts, key=lambda a: random.Random(f"incidents:{scenario}:{name}:{a}").random())[i - CLOTHES]
+                for name, alts in EXTRA.items()}
     return {name: sorted(alts, key=lambda a: random.Random(f"incidents:{scenario}:{name}:{a}").random())[(i - 1) % len(alts)]
             for name, alts in SUBS.items()}
 
@@ -238,17 +294,18 @@ def check_for(record: dict[str, Any]):
     return check
 
 
-def generate(fam: str) -> list[Task]:
+def generate(fam: str, clothes: int = CLOTHES, slack: int | None = None) -> list[Task]:
     """Every pinned bundle in every clothing, budgeted at the cause readings plus the family's slack."""
+    slack = SLACK[fam] if slack is None else slack
     from suite.families import FAMILIES
 
     out = []
     for pinned in FAMILIES["incidents"].records():
         assert not set(pinned["readings"]) - set(READINGS), f"unmapped readings: {sorted(set(pinned['readings']) - set(READINGS))}"
-        for i in range(CLOTHES):
+        for i in range(clothes):
             r = redress(pinned, i)
             out.append(Task(f"{fam}/{r['id']}_{i}", prompt(r), SHAPES, answer_schema(), check_for(r),
-                            http_budget=len(r["cause_readings"]) + SLACK[fam], routes=routes(r), stub=naive_for(r),
+                            http_budget=len(r["cause_readings"]) + slack, routes=routes(r), stub=naive_for(r),
                             lesson=f"decoy-{r['decoy']}", knowing={"http": len(r["cause_readings"])}))
     return out
 
@@ -262,3 +319,9 @@ def tasks() -> list[Task]:
 @family("incidents-strict", source=f"the same {CLOTHES} clothes of the same nine pinned bundles, budgeted at exactly the cause readings")
 def strict_tasks() -> list[Task]:
     return generate("incidents-strict")
+
+
+@family(WIDE, source=f"the {CLOTHES} clothes of `incidents` and {WIDE_CLOTHES - CLOTHES} more, {WIDE_CLOTHES} per bundle, with one call "
+                     "of slack: the 63-task pool of the memory-record study")
+def wide_tasks() -> list[Task]:
+    return generate(WIDE, WIDE_CLOTHES, SLACK["incidents"])
