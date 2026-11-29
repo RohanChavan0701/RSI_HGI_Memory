@@ -49,7 +49,3 @@ To use a real model, copy `.env.example` to `.env` and fill in the endpoint.
 
 - [AGENTS.md](AGENTS.md): how the loop works, commands, layout, conventions.
 - [docs/](docs/README.md): the spec, results, decision log and research notes.
-
-## Credits
-
-The original hackathon codebase (September 2026) was built with Slava Zinevich.
